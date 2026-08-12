@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepSky — Cosmic Horizons 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0b12;
+    --bg-alt: #101119;
+    --bg-card: #15161f;
+    --line: rgba(236,232,222,0.10);
+    --line-strong: rgba(236,232,222,0.22);
+    --text: #ece8de;
+    --text-dim: #8f909f;
+    --accent: #e6a94f;
+    --accent-soft: rgba(230,169,79,0.14);
+    --accent-2: #6ec6d9;
+    --accent-2-soft: rgba(110,198,217,0.12);
+    --radius: 2px;
+  }
+
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  #stars{
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    background: radial-gradient(ellipse at 20% -10%, rgba(110,198,217,0.06), transparent 55%),
+                radial-gradient(ellipse at 90% 10%, rgba(230,169,79,0.05), transparent 50%);
+  }
+  #stars .layer{ position:absolute; inset:0; }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-2);
+  }
+
+  h1,h2,h3{ font-family:'Anton', sans-serif; font-weight:400; letter-spacing: 0.01em; text-transform: uppercase; line-height: 1.02; }
+
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:'Inter', sans-serif; cursor:pointer; border:none; }
+
+  /* Fix: no visible focus state existed on interactive elements — keyboard users
+     had no way to tell what was focused. Adds a clear, on-brand focus ring. */
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline: 2px solid var(--accent-2);
+    outline-offset: 3px;
+    border-radius: 1px;
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position: sticky; top:0; z-index: 50;
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 5vw;
+    background: rgba(10,11,18,0.82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand svg{ width:34px; height:34px; flex-shrink:0; }
+  .brand .word{ font-family:'Anton', sans-serif; font-size: 19px; letter-spacing: 0.03em; }
+  .brand .word span{ color: var(--accent); }
+
+  nav.tabs{ display:flex; gap: 2px; background: var(--bg-alt); border:1px solid var(--line); border-radius: var(--radius); padding: 3px; }
+  nav.tabs button{
+    background: transparent; color: var(--text-dim);
+    font-family:'IBM Plex Mono', monospace; font-size: 11.5px; letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 9px 16px; border-radius: 1px; transition: all .15s ease;
+  }
+  nav.tabs button.active{ background: var(--accent); color: #14151f; font-weight:600; }
+  nav.tabs button:not(.active):hover{ color: var(--text); }
+
+  .menu-toggle{ display:none; background:transparent; color:var(--text); font-size:22px; }
+
+  main{ position:relative; z-index:1; }
+  .screen{ display:none; animation: fade .35s ease; }
+  .screen.active{ display:block; }
+  @keyframes fade{ from{ opacity:0; transform: translateY(6px);} to{ opacity:1; transform:none; } }
+
+  .wrap{ max-width: 1120px; margin: 0 auto; padding: 0 5vw; }
+
+  /* ---------- HOME ---------- */
+  .hero{ padding: 96px 0 70px; text-align:center; position:relative; }
+  .hero .estd-row{ display:flex; align-items:center; justify-content:center; gap: 22px; margin-bottom: 26px; }
+  .hero .estd-row .dash{ width:46px; height:1px; background: var(--line-strong); }
+  .hero .estd-row span{ font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.2em; color: var(--text-dim); }
+
+  .porthole{ width: 168px; height:168px; margin: 0 auto 30px; position:relative; }
+  .porthole svg{ width:100%; height:100%; }
+
+  .hero .presents{ font-size: 13px; letter-spacing:0.35em; color: var(--text-dim); font-family:'IBM Plex Mono',monospace; margin-bottom:14px; }
+  .hero h1{ font-size: clamp(40px, 7vw, 84px); }
+  .hero h1 .accentline{ color: var(--accent); }
+  .hero .subrow{ margin-top:18px; font-family:'IBM Plex Mono', monospace; color: var(--accent-2); font-size: 14px; letter-spacing: 0.06em; }
+
+  .meta-strip{
+    margin: 46px auto 0; display:inline-flex; gap: 0; border:1px solid var(--line-strong); border-radius: var(--radius); overflow:hidden;
+  }
+  .meta-strip div{ padding: 16px 26px; border-right:1px solid var(--line-strong); text-align:left; }
+  .meta-strip div:last-child{ border-right:none; }
+  .meta-strip .k{ font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.15em; color:var(--text-dim); text-transform:uppercase; margin-bottom:6px; }
+  .meta-strip .v{ font-size: 14.5px; font-weight:600; }
+
+  .cta-row{ margin-top: 40px; display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+  .btn{ font-family:'IBM Plex Mono', monospace; font-size:12.5px; letter-spacing:0.12em; text-transform:uppercase; padding: 15px 30px; border-radius: var(--radius); transition: all .15s ease; }
+  .btn.primary{ background: var(--accent); color:#14151f; font-weight:700; }
+  .btn.primary:hover{ background:#f0b968; transform: translateY(-1px); }
+  .btn.primary:disabled{ opacity:0.6; cursor:default; transform:none; }
+  .btn.ghost{ background:transparent; border:1px solid var(--line-strong); color:var(--text); }
+  .btn.ghost:hover{ border-color: var(--accent-2); color:var(--accent-2); }
+
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; gap:20px; margin: 100px 0 40px; border-bottom:1px solid var(--line); padding-bottom:20px; flex-wrap:wrap; }
+  .section-head h2{ font-size: clamp(26px, 4vw, 38px); }
+  .section-head .eyebrow{ margin-bottom:8px; display:block; }
+
+  .home-preview-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap:1px; background: var(--line); border:1px solid var(--line); margin-bottom: 90px; }
+  .home-preview-grid .cell{ background: var(--bg-alt); padding: 30px 26px; }
+  .home-preview-grid .cell .tag{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--accent-2); letter-spacing:0.1em; margin-bottom:12px; display:block; }
+  .home-preview-grid .cell h3{ font-size: 19px; margin-bottom:10px; }
+  .home-preview-grid .cell p{ color:var(--text-dim); font-size:13.5px; line-height:1.55; }
+
+  footer{ border-top:1px solid var(--line); padding: 30px 5vw 40px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+  footer .word{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--text-dim); letter-spacing:0.08em; }
+
+  /* ---------- HIGHLIGHTS ---------- */
+  .page-hero{ padding: 60px 0 20px; }
+  .page-hero .eyebrow{ margin-bottom: 14px; }
+  .page-hero h1{ font-size: clamp(32px, 5.5vw, 54px); max-width: 640px; }
+  .page-hero p.lead{ margin-top:16px; color:var(--text-dim); max-width:540px; font-size:15px; line-height:1.6; }
+
+  .cards3{ display:grid; grid-template-columns: repeat(3,1fr); gap:22px; margin: 50px 0 90px; }
+  .card{ background: var(--bg-alt); border:1px solid var(--line); padding: 30px 26px; border-radius: var(--radius); transition: border-color .2s; }
+  .card:hover{ border-color: var(--line-strong); }
+  .card .ring-icon{ width:52px; height:52px; margin-bottom: 22px; }
+  .card .tag{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.14em; color:var(--accent); text-transform:uppercase; margin-bottom:12px; display:block; }
+  .card h3{ font-size:20px; margin-bottom:10px; text-transform:none; font-family:'Inter',sans-serif; font-weight:700; }
+  .card p{ color:var(--text-dim); font-size:13.5px; line-height:1.6; }
+
+  .panelists{ margin: 0 0 100px; }
+  .panelists .row{ display:flex; justify-content:space-between; align-items:center; padding: 20px 0; border-bottom:1px solid var(--line); gap:16px; flex-wrap:wrap; }
+  .panelists .row .name{ font-weight:700; font-size:15px; }
+  .panelists .row .role{ color:var(--text-dim); font-size:13px; font-family:'IBM Plex Mono',monospace; }
+
+  /* ---------- SCHEDULE ---------- */
+  .log-head{ display:flex; justify-content:space-between; align-items:center; margin: 50px 0 4px; flex-wrap:wrap; gap:14px; }
+  .log-head .status{ display:flex; align-items:center; gap:8px; font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:0.1em; color: var(--accent-2); }
+  .log-head .dot{ width:7px; height:7px; border-radius:50%; background: var(--accent-2); box-shadow: 0 0 0 4px var(--accent-2-soft); }
+
+  .log{ border-top:1px solid var(--line-strong); margin: 24px 0 100px; }
+  .log-row{ display:grid; grid-template-columns: 120px 1fr 150px; align-items:center; gap:20px; padding: 26px 0; border-bottom:1px solid var(--line); }
+  .log-row .time{ font-family:'IBM Plex Mono', monospace; font-size:19px; color: var(--accent); font-weight:600; }
+  .log-row .info h3{ font-size:19px; text-transform:none; font-family:'Inter',sans-serif; font-weight:700; margin-bottom:5px; }
+  .log-row .info p{ color:var(--text-dim); font-size:13px; }
+  .log-row .status-tag{ font-family:'IBM Plex Mono',monospace; font-size:10.5px; letter-spacing:0.1em; text-transform:uppercase; text-align:right; padding: 7px 12px; border:1px solid var(--line-strong); border-radius: var(--radius); color: var(--text-dim); justify-self:end; }
+
+  /* ---------- REGISTER ---------- */
+  .register-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 60px; margin: 50px 0 100px; align-items:start; }
+  .register-info h2{ font-size: clamp(28px,4vw,40px); margin-bottom: 18px; }
+  .register-info p{ color:var(--text-dim); font-size:14.5px; line-height:1.7; margin-bottom: 28px; max-width:400px; }
+  .register-info .fact{ display:flex; gap:14px; padding: 16px 0; border-top:1px solid var(--line); }
+  .register-info .fact:last-of-type{ border-bottom:1px solid var(--line); }
+  .register-info .fact .k{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--text-dim); width:110px; flex-shrink:0; letter-spacing:0.06em; text-transform:uppercase; }
+  .register-info .fact .v{ font-size:13.5px; }
+
+  form{ background: var(--bg-alt); border:1px solid var(--line); padding: 36px; border-radius: var(--radius); }
+  .field{ margin-bottom: 22px; }
+  .field label{ display:block; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:0.1em; text-transform:uppercase; color: var(--text-dim); margin-bottom: 9px; }
+  .field input, .field textarea{
+    width:100%; background: var(--bg); border:1px solid var(--line-strong); color: var(--text);
+    padding: 13px 14px; font-family:'Inter',sans-serif; font-size:14px; border-radius: var(--radius); outline:none; transition: border-color .15s;
+  }
+  .field input:focus, .field textarea:focus{ border-color: var(--accent-2); }
+  .field textarea{ resize:vertical; min-height: 84px; }
+  form .btn{ width:100%; margin-top:6px; }
+
+  .confirm-box{ display:none; text-align:center; padding: 60px 20px; }
+  .confirm-box.show{ display:block; }
+  .confirm-box .ring-icon{ width:60px; height:60px; margin: 0 auto 20px; }
+  .confirm-box h3{ font-size: 26px; margin-bottom: 10px; }
+  .confirm-box p{ color: var(--text-dim); font-size:14px; }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 860px){
+    nav.tabs{ display:none; position:absolute; top: 62px; right: 5vw; flex-direction:column; background: var(--bg-alt); border:1px solid var(--line-strong); padding:6px; }
+    nav.tabs.open{ display:flex; }
+    .menu-toggle{ display:block; }
+    .home-preview-grid, .cards3{ grid-template-columns:1fr; }
+    .register-grid{ grid-template-columns:1fr; gap:40px; }
+    .meta-strip{ flex-direction:column; }
+    .meta-strip div{ border-right:none; border-bottom:1px solid var(--line-strong); text-align:center; }
+    .meta-strip div:last-child{ border-bottom:none; }
+    .log-row{ grid-template-columns: 1fr; gap:8px; }
+    .log-row .status-tag{ justify-self:start; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 100 100" fill="none">
+      <ellipse cx="50" cy="50" rx="30" ry="26" stroke="var(--text)" stroke-width="4"/>
+      <line x1="8" y1="52" x2="92" y2="48" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="63" cy="47" r="3" fill="var(--accent)"/>
+    </svg>
+    <div class="word">DEEP<span>SKY</span></div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-screen="home" class="active">Home</button>
+    <button data-screen="highlights">Highlights</button>
+    <button data-screen="schedule">Schedule</button>
+    <button data-screen="register">Register</button>
+  </nav>
+  <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-label="Toggle menu">☰</button>
+</header>
+
+<main>
+
+  <!-- ===================== HOME ===================== -->
+  <section class="screen active" id="home">
+    <div class="wrap">
+      <div class="hero">
+        <div class="estd-row"><div class="dash"></div><span>ESTD 2026</span><div class="dash"></div></div>
+        <div class="porthole">
+          <svg viewBox="0 0 100 100" fill="none">
+            <ellipse cx="50" cy="50" rx="34" ry="30" stroke="var(--accent)" stroke-width="2.5"/>
+            <line x1="4" y1="53" x2="96" y2="47" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="66" cy="46" r="3.4" fill="var(--accent)"/>
+          </svg>
+        </div>
+        <div class="presents">DeepSky Space News Presents</div>
+        <h1>Cosmic<br><span class="accentline">Horizons</span> 2026</h1>
+        <div class="subrow">ASTROPHYSICS NIGHT LIVE · STARGAZERS ASSEMBLY</div>
+
+        <div class="meta-strip">
+          <div><div class="k">Date</div><div class="v">Sept 12, 2026</div></div>
+          <div><div class="k">Time</div><div class="v">7:00 PM IST</div></div>
+          <div><div class="k">Platform</div><div class="v">YouTube Live</div></div>
+        </div>
+
+        <div class="cta-row">
+          <button class="btn primary" onclick="goTo('register')">Register for the Stream</button>
+          <button class="btn ghost" onclick="goTo('schedule')">View Schedule</button>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">On the signal tonight</span>
+          <h2>What to expect</h2>
+        </div>
+        <button class="btn ghost" onclick="goTo('highlights')">All Highlights →</button>
+      </div>
+
+      <div class="home-preview-grid">
+        <div class="cell">
+          <span class="tag">Panel</span>
+          <h3>Expert Panel</h3>
+          <p>Live discussions with astrophysics researchers on the year's biggest discoveries.</p>
+        </div>
+        <div class="cell">
+          <span class="tag">Imagery</span>
+          <h3>Deep Space Images</h3>
+          <p>An exclusive breakdown of the latest telescope data, decoded frame by frame.</p>
+        </div>
+        <div class="cell">
+          <span class="tag">Q&A</span>
+          <h3>Audience Q&A</h3>
+          <p>Send in your burning questions about black holes and exoplanets.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HIGHLIGHTS ===================== -->
+  <section class="screen" id="highlights">
+    <div class="wrap">
+      <div class="page-hero">
+        <span class="eyebrow">Event Highlights</span>
+        <h1>Three ways to<br>tune in tonight</h1>
+        <p class="lead">Cosmic Horizons 2026 runs as one continuous broadcast — a keynote, a live panel, and an open floor for your questions.</p>
+      </div>
+
+      <div class="cards3">
+        <div class="card">
+          <svg class="ring-icon" viewBox="0 0 100 100" fill="none"><ellipse cx="50" cy="50" rx="30" ry="30" stroke="var(--accent-2)" stroke-width="3"/><path d="M50 30 L50 50 L64 58" stroke="var(--accent-2)" stroke-width="3" stroke-linecap="round"/></svg>
+          <span class="tag">Live Panel</span>
+          <h3>Expert Panel</h3>
+          <p>Live discussions with astrophysics researchers, unpacking this year's biggest findings in plain language.</p>
+        </div>
+        <div class="card">
+          <svg class="ring-icon" viewBox="0 0 100 100" fill="none"><rect x="22" y="22" width="56" height="56" rx="2" stroke="var(--accent-2)" stroke-width="3"/><circle cx="42" cy="42" r="6" stroke="var(--accent-2)" stroke-width="3"/><path d="M22 66 L40 50 L54 62 L78 40" stroke="var(--accent-2)" stroke-width="3" stroke-linecap="round"/></svg>
+          <span class="tag">Data Deck</span>
+          <h3>Deep Space Images</h3>
+          <p>An exclusive breakdown of the latest telescope data — what the raw frames show, and why it matters.</p>
+        </div>
+        <div class="card">
+          <svg class="ring-icon" viewBox="0 0 100 100" fill="none"><path d="M28 60 Q28 30 50 30 Q72 30 72 55 Q72 74 52 74 L40 74 L28 82 Z" stroke="var(--accent-2)" stroke-width="3"/><circle cx="50" cy="53" r="2.6" fill="var(--accent-2)"/></svg>
+          <span class="tag">Open Floor</span>
+          <h3>Audience Q&A</h3>
+          <p>Ask your burning questions about black holes and exoplanets — submitted live or ahead of time.</p>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:0;">
+        <div><span class="eyebrow">On the panel</span><h2>Tonight's guests</h2></div>
+      </div>
+      <div class="panelists">
+        <div class="row"><span class="name">Dr. Aanya Kapoor</span><span class="role">Astrophysicist — Exoplanet Research</span></div>
+        <div class="row"><span class="name">Dr. Marcus Fell</span><span class="role">Observational Cosmologist</span></div>
+        <div class="row"><span class="name">Dr. Renata Oyelaran</span><span class="role">Deep-Field Imaging Lead</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SCHEDULE ===================== -->
+  <section class="screen" id="schedule">
+    <div class="wrap">
+      <div class="page-hero">
+        <span class="eyebrow">Live Stream Schedule</span>
+        <h1>Tonight's<br>signal log</h1>
+        <p class="lead">One broadcast, three segments. All times in IST — the stream picks up automatically between segments.</p>
+      </div>
+
+      <div class="log-head">
+        <div></div>
+        <div class="status"><div class="dot"></div>LIVE ON YOUTUBE · SEPT 12</div>
+      </div>
+
+      <div class="log">
+        <div class="log-row">
+          <div class="time">19:00</div>
+          <div class="info"><h3>Cosmic Horizons 2026</h3><p>Intro & Keynote</p></div>
+          <div class="status-tag">Opening</div>
+        </div>
+        <div class="log-row">
+          <div class="time">20:00</div>
+          <div class="info"><h3>Astrophysics Night Live</h3><p>Expert panel + deep space image breakdown</p></div>
+          <div class="status-tag">Main Segment</div>
+        </div>
+        <div class="log-row">
+          <div class="time">21:30</div>
+          <div class="info"><h3>Stargazers Assembly</h3><p>Audience Q&A — black holes & exoplanets</p></div>
+          <div class="status-tag">Closing</div>
+        </div>
+      </div>
+
+      <div class="cta-row" style="justify-content:flex-start; margin-top:-60px; margin-bottom:100px;">
+        <button class="btn primary" onclick="goTo('register')">Reserve Your Spot</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== REGISTER ===================== -->
+  <section class="screen" id="register">
+    <div class="wrap">
+      <div class="register-grid">
+        <div class="register-info">
+          <span class="eyebrow">Secure Your Spot</span>
+          <h2>Join the broadcast</h2>
+          <p>Register once to unlock the YouTube Live link and submit questions ahead of the panel. Confirmation lands in your inbox within a few minutes.</p>
+          <div class="fact"><div class="k">Date</div><div class="v">September 12, 2026</div></div>
+          <div class="fact"><div class="k">Time</div><div class="v">7:00 PM IST</div></div>
+          <div class="fact"><div class="k">Where</div><div class="v">Streaming live on YouTube</div></div>
+        </div>
+
+        <div>
+          <form id="regForm">
+            <div class="field"><label>Full Name</label><input type="text" required placeholder="e.g. Ananya Rao"></div>
+            <div class="field"><label>Email Address</label><input type="email" required placeholder="you@example.com"></div>
+            <div class="field"><label>Department</label><input type="text" placeholder="e.g. Materials Engineering"></div>
+            <div class="field"><label>Submit a question for the Q&A panel</label><textarea placeholder="What do you want the panel to answer?"></textarea></div>
+            <button type="submit" class="btn primary">Confirm Registration</button>
+          </form>
+          <div class="confirm-box" id="confirmBox">
+            <svg class="ring-icon" viewBox="0 0 100 100" fill="none"><ellipse cx="50" cy="50" rx="30" ry="26" stroke="var(--accent)" stroke-width="4"/><line x1="8" y1="52" x2="92" y2="48" stroke="var(--text)" stroke-width="4" stroke-linecap="round"/></svg>
+            <h3>You're on the list</h3>
+            <p>Confirmation sent to your inbox. See you on Sept 12, 7:00 PM IST.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="word">DEEPSKY SPACE NEWS © 2026</div>
+  <div class="word">deepskyspacenews.com</div>
+</footer>
+
+<script>
+  // starfield
+  (function(){
+    const layer = document.createElement('div');
+    layer.className = 'layer';
+    let shadow = [];
+    for(let i=0;i<90;i++){
+      const x = Math.random()*100, y = Math.random()*100;
+      shadow.push(`${x}vw ${y}vh 0 rgba(236,232,222,${(Math.random()*0.5+0.15).toFixed(2)})`);
+    }
+    layer.style.position='absolute'; layer.style.width='1px'; layer.style.height='1px';
+    layer.style.boxShadow = shadow.join(',');
+    document.getElementById('stars').appendChild(layer);
+  })();
+
+  function goTo(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('active', b.dataset.screen===id));
+    document.getElementById('tabs').classList.remove('open');
+    document.getElementById('menuToggle').textContent = '☰';
+    document.getElementById('menuToggle').setAttribute('aria-expanded', 'false');
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  document.querySelectorAll('nav.tabs button').forEach(b=>{
+    b.addEventListener('click', ()=>goTo(b.dataset.screen));
+  });
+  // Fix: on mobile the menu had no way to signal it was open, and stayed open
+  // if you tapped elsewhere on the page. Now the icon swaps to ✕ and any tap
+  // outside the menu closes it.
+  const menuToggle = document.getElementById('menuToggle');
+  const tabsMenu = document.getElementById('tabs');
+  menuToggle.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    const isOpen = tabsMenu.classList.toggle('open');
+    menuToggle.textContent = isOpen ? '✕' : '☰';
+    menuToggle.setAttribute('aria-expanded', isOpen);
+  });
+  document.addEventListener('click', (e)=>{
+    if(tabsMenu.classList.contains('open') && !tabsMenu.contains(e.target) && e.target!==menuToggle){
+      tabsMenu.classList.remove('open');
+      menuToggle.textContent = '☰';
+      menuToggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+  // Fix: submitting gave zero feedback before the form vanished, so a slow
+  // click or double-tap looked broken. Button now shows a brief confirming
+  // state and disables itself so it can't be triggered twice.
+  document.getElementById('regForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const submitBtn = this.querySelector('button[type="submit"]');
+    if(submitBtn.disabled) return;
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Confirming...';
+    setTimeout(()=>{
+      this.style.display='none';
+      document.getElementById('confirmBox').classList.add('show');
+    }, 500);
+  });
+</script>
+
+</body>
+</html>
